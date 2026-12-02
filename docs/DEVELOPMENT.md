@@ -4,6 +4,31 @@ Social Forever, by Babunigaming. Newest step first.
 
 When a change ships, add it at the top. Keep the note about what the player can see, and why it was made.
 
+## 0.4.12-beta — 2026-12-02
+
+- Babuni asked to publish the monster-nameplate detection and the new frame. The tag is `v0.4.12-beta`. The detection was probed live in the Forever open world, out of combat and in combat. Before publication Babuni said the new frame had been seen in the client and looked fine. The addon's own list of a monster's target after `/reload` was not rechecked.
+
+## Unreleased — monster-nameplate targets checked live (2026-12-02)
+
+- Babuni asked for proper research before trusting the 2026-11-26 change. Blizzard's generated Forever API documentation (mirror `Gethe/wow-ui-source`, branch `forever`, build 1.60.1.71139) marks `UnitName` with `SecretWhenUnitNameIdentityRestricted`; the identity rule says compound tokens are secret “if any unit in the chain fails this” (unit not player-controlled or not in the group). A monster is the first link of `nameplateNtarget`, so the documentation suggested the name would be secret. `UnitIsPlayer`, `UnitExists` and `UnitIsVisible` carry no secret flag.
+- Live probes by Babuni in the Forever open world contradicted that reading. Watching someone fight, not in combat: two `nameplateNtarget` players, `issecretvalue(UnitName(...))` false, combat restriction inactive. In combat: `3 false true`, so the name stayed readable while `C_RestrictedActions.IsAddOnRestrictionActive(Enum.AddOnRestrictionType.Combat)` was true.
+- Still unknown: dungeons, raids and other addon-restricted maps (the `Map` restriction), and whether the addon itself listed the fighter after `/reload`. The case Babuni raised, a monster attacking Babuni while another player hits the same monster, is not covered: the monster's target is Babuni, and no documented API names the other attacker during combat. The Combat Log is restricted, `C_DamageMeter` is `SecretWhenInCombat` and stays a post-combat source, threat APIs need the player's unit token already, `UNIT_COMBAT` names only the damaged unit, and `UnitIsTapDenied` says only that someone else tagged the monster.
+
+## Unreleased — fighters from monster nameplates (2026-11-26)
+
+- Babuni noticed that during a fight, another player fighting a monster nearby usually appeared only after a mouseover. Cause found in the source: in combat the only automatic identity sources were target/mouseover/soft target, their `…target` units, party targets, friendly nameplates (off for Babuni) and buffs. `CheckInteractDistance` is skipped in combat, the Combat Log is protected, and `C_DamageMeter` is read only after combat. Nothing exposed a stranger fighting their own monster.
+- `NAME_PLATE_UNIT_ADDED` now records non-player plates in `S.P.mobPlates`. `Detection.ConsiderMobTargets` (called from `Detection.Scan`) checks `<plate>target` for each, with origin `mob_target` (“Fighting a monster nearby”). `UNIT_TARGET` on a tracked plate lists a newly engaged player at once and calls `Publish` only when that player was not already listed. `BuildLiveUnitMap` includes `<plate>target`, so `ValidatePresence` keeps confirming them while the monster still fights them; when the plate goes away the normal 15 s grace applies.
+- Cost: O(visible monster nameplates) per 0.5 s Scan and per 5 s presence check; no SavedVariables walks, no new tickers. `NAME_PLATE_UNIT_REMOVED` and `ClearSightings` drop plates.
+- Requires enemy nameplates to be shown; the addon does not change CVars. If Forever seals a plate target's name or `UnitIsPlayer` in combat, `Util.PlainString`/`PlainBool` reject it and nothing is listed from that path. That is unverified live.
+- `tests/test_mob_target.lua` covers listing in combat with no range check, self exclusion, `UNIT_TARGET` switching, untracked units ignored, presence kept while engaged, and grace after the plate goes. Live Forever retest required.
+
+## Unreleased — cut-corner frame in Morkahja colours (2026-11-26)
+
+- Babuni asked for a slightly nicer frame that stays plain: no sharp corners, and a little of the Morkahja look with its two colours. The colours were taken from `MorkahjaWebApp` (`morkahjaText.css`): gold `#ffcc66` and deep red `#330000`, as `C.BRAND_GOLD` / `C.BRAND_RED`.
+- `UI.Chrome` no longer uses the tooltip backdrop. It builds the fill and a 1 px gold outline from colour textures, with a 5-unit chamfer (`C.CHROME_CUT`) drawn as a 1 px stair, so no texture files or rotation are needed. `UI.SetChromeAlpha` replaces the `SetBackdropColor` calls in `UI.ApplyBackground`. The fill is `C.CHROME_FILL`, near-black with a faint warm cast.
+- `UI.BrandRule` replaces the flat separator under the tabs: gold fading out to both ends (`SetGradient` when available, flat gold otherwise) over a deep-red line. The selected tab paints deep red with a gold border and label. Rows, Invite and mark colours are unchanged.
+- A mock preview was rendered outside the game; the in-game look is not yet checked.
+
 
 ## 0.4.11-beta — 2026-11-13
 

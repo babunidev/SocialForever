@@ -30,6 +30,16 @@ Code, metadata, README and release history are present. The 2026-10-27 documenta
 - [x] Prepare 0.4.8-beta as the urgent combat hotfix candidate after automated verification passed.
 - [ ] Publish and verify 0.4.8-beta on GitHub and CurseForge.
 
+## Unreleased local work (2026-11-26)
+
+- [x] List players a monster is fighting, from enemy nameplate targets, also during combat.
+- [ ] Live-test in Forever with enemy nameplates on: another player fighting a monster nearby appears without a mouseover, in and out of combat, with **Nearby because: Fighting a monster nearby**, and no BugGrabber error.
+- [x] Live probe in the open world (2026-12-02): monster-nameplate target names are readable both out of combat and in combat with the combat restriction active.
+- [ ] Check the same in a dungeon or raid (addon-restricted map).
+- [x] Cut-corner gold-edged frame with Morkahja red and gold accents.
+- [x] Babuni saw the new frame in Forever before 0.4.12-beta and found it fine (2026-12-02).
+- [ ] Still worth a look: corners at different UI scales, Background slider, right-click menu, settings and rating windows.
+
 ## Unreleased local work (2026-11-10)
 
 - [x] Slim Settings to Name size and Background; remove same-mob and Memory reset from Settings UI.
@@ -46,6 +56,7 @@ Code, metadata, README and release history are present. The 2026-10-27 documenta
 - [ ] Live-test that a buff caster leaves on the normal nearby timer, and that the buff tooltip shows From: their name when the caster is known. Turn the line off in Settings and confirm it stays off.
 - [x] Tag and publish `v0.4.10-beta` after Babuni asked on 2026-11-11. Automated checks passed. Live Forever checks below stay open.
 - [x] Tag and publish `v0.4.11-beta` after Babuni asked on 2026-11-13. Automated checks passed. The rating-window live checks below stay open.
+- [x] Tag and publish `v0.4.12-beta` after Babuni asked on 2026-12-02 (monster-nameplate detection, cut-corner frame).
 - [ ] Push/tag later versions only when Babuni explicitly asks.
 - [ ] Live-test that filling the last party slot, including from the group finder, does not open **How was this player?** for Unknown, and that someone actually leaving still opens it.
 - [ ] Live-test that a party member going offline does not open the rating window, and that it opens when they actually leave the group.

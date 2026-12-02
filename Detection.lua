@@ -22,6 +22,7 @@ function Detection.ClearSightings()
     wipe(S.inviteState)
     wipe(S.groupedBefore)
     wipe(S.P.nameplateByUnit)
+    wipe(S.P.mobPlates)
     S.sortHold.at = 0
     S.combatLogSeen = 0
     S.P.publishSig = nil
@@ -559,7 +560,34 @@ function Detection.Scan()
     for i = 1, 4 do
         pcall(Detection.ConsiderUnit, "party" .. i, false)
     end
+    Detection.ConsiderMobTargets()
     Detection.Publish()
+end
+
+-- A monster's nameplate exposes the player it is fighting as "<plate>target",
+-- with no mouseover needed. Work is O(visible monster nameplates) only.
+function Detection.ConsiderMobTargets()
+    for unit in pairs(S.P.mobPlates) do
+        pcall(Detection.ConsiderUnit, unit .. "target", true, "mob_target")
+    end
+end
+
+-- UNIT_TARGET for a monster nameplate: list a newly engaged player at once
+-- instead of waiting for the next Scan. Publish only when someone is new.
+function Detection.OnUnitTarget(unit)
+    unit = Util.PlainString(unit)
+    if not unit or not S.P.mobPlates[unit] then
+        return
+    end
+    local key = Util.UnitIdentity(unit .. "target")
+    if not key or Util.IsMe(key) then
+        return
+    end
+    local wasListed = S.sightings[key] ~= nil
+    pcall(Detection.ConsiderUnit, unit .. "target", true, "mob_target")
+    if not wasListed and S.sightings[key] then
+        Detection.Publish()
+    end
 end
 
 function Detection.ScanRaid()
@@ -614,6 +642,7 @@ function Detection.BuildLiveUnitMap()
     for i = 1, #C.LOOK_UNITS do take(C.LOOK_UNITS[i]) end
     for _, unit in pairs(S.P.groupByKey) do take(unit) end
     for unit in pairs(S.P.nameplateByUnit) do take(unit) end
+    for unit in pairs(S.P.mobPlates) do take(unit .. "target") end
     return map
 end
 
@@ -1156,6 +1185,17 @@ function Detection.OnNameplateAdded(unit)
     if not unit then
         return
     end
+    local playerOk, isPlayer = pcall(UnitIsPlayer, unit)
+    if playerOk and Util.PlainBool(isPlayer) == false then
+        S.P.mobPlates[unit] = true
+        local engaged = Util.UnitIdentity(unit .. "target")
+        pcall(Detection.ConsiderUnit, unit .. "target", true, "mob_target")
+        if engaged and S.sightings[engaged] then
+            Detection.Publish()
+        end
+        return
+    end
+    S.P.mobPlates[unit] = nil
     local key = Util.UnitIdentity(unit)
     if key and not Util.IsMe(key) then
         S.P.nameplateByUnit[unit] = key
@@ -1176,6 +1216,7 @@ function Detection.OnNameplateRemoved(unit)
     if not unit then
         return
     end
+    S.P.mobPlates[unit] = nil
     local key = S.P.nameplateByUnit[unit]
     S.P.nameplateByUnit[unit] = nil
     if not key then

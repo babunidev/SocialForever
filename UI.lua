@@ -507,21 +507,123 @@ end
 
 function UI.ApplyBackground()
     local alpha = UI.BackgroundAlpha()
-    if S.main then
-        S.main:SetBackdropColor(0.04, 0.04, 0.04, alpha)
+    UI.SetChromeAlpha(S.main, alpha)
+    UI.SetChromeAlpha(S.popup, alpha)
+    UI.SetChromeAlpha(S.sameMobPopup, alpha)
+end
+
+-- Panels use a hand-built frame instead of the tooltip border: a 1px gold
+-- outline with cut corners over a dark fill. The cut is drawn as a 1px stair,
+-- so no texture file or rotation is needed and it stays crisp at any scale.
+function UI.SetChromeAlpha(frame, alpha)
+    local chrome = frame and frame.sfChrome
+    if not chrome then
+        return
     end
-    if S.popup then
-        S.popup:SetBackdropColor(0.04, 0.04, 0.04, alpha)
-    end
-    if S.sameMobPopup then
-        S.sameMobPopup:SetBackdropColor(0.04, 0.04, 0.04, alpha)
+    local f = C.CHROME_FILL
+    for i = 1, #chrome.fill do
+        chrome.fill[i]:SetColorTexture(f[1], f[2], f[3], alpha)
     end
 end
 
 function UI.Chrome(frame)
-    frame:SetBackdrop(C.PANEL_BACKDROP)
-    frame:SetBackdropColor(0.04, 0.04, 0.04, 0.94)
-    frame:SetBackdropBorderColor(0.72, 0.58, 0.18, 0.95)
+    if frame.SetBackdrop then
+        frame:SetBackdrop(nil)
+    end
+    local cut = C.CHROME_CUT
+    local chrome = { fill = {}, edge = {} }
+    frame.sfChrome = chrome
+    local gold = C.BRAND_GOLD
+    local function fill()
+        local t = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+        chrome.fill[#chrome.fill + 1] = t
+        return t
+    end
+    local function edge()
+        local t = frame:CreateTexture(nil, "BORDER", nil, 0)
+        t:SetColorTexture(gold[1], gold[2], gold[3], 0.8)
+        chrome.edge[#chrome.edge + 1] = t
+        return t
+    end
+    local function pixel(point, x, y)
+        local t = edge()
+        t:SetSize(1, 1)
+        t:SetPoint(point, x, y)
+    end
+
+    local mid = fill()
+    mid:SetPoint("TOPLEFT", 0, -cut)
+    mid:SetPoint("BOTTOMRIGHT", 0, cut)
+    for i = 0, cut - 1 do
+        local inset = cut - i
+        local top = fill()
+        top:SetHeight(1)
+        top:SetPoint("TOPLEFT", inset, -i)
+        top:SetPoint("TOPRIGHT", -inset, -i)
+        local bottom = fill()
+        bottom:SetHeight(1)
+        bottom:SetPoint("BOTTOMLEFT", inset, i)
+        bottom:SetPoint("BOTTOMRIGHT", -inset, i)
+        if i > 0 then
+            pixel("TOPLEFT", inset, -i)
+            pixel("TOPRIGHT", -inset, -i)
+            pixel("BOTTOMLEFT", inset, i)
+            pixel("BOTTOMRIGHT", -inset, i)
+        end
+    end
+
+    local topLine = edge()
+    topLine:SetHeight(1)
+    topLine:SetPoint("TOPLEFT", cut, 0)
+    topLine:SetPoint("TOPRIGHT", -cut, 0)
+    local bottomLine = edge()
+    bottomLine:SetHeight(1)
+    bottomLine:SetPoint("BOTTOMLEFT", cut, 0)
+    bottomLine:SetPoint("BOTTOMRIGHT", -cut, 0)
+    local leftLine = edge()
+    leftLine:SetWidth(1)
+    leftLine:SetPoint("TOPLEFT", 0, -cut)
+    leftLine:SetPoint("BOTTOMLEFT", 0, cut)
+    local rightLine = edge()
+    rightLine:SetWidth(1)
+    rightLine:SetPoint("TOPRIGHT", 0, -cut)
+    rightLine:SetPoint("BOTTOMRIGHT", 0, cut)
+
+    UI.SetChromeAlpha(frame, 0.94)
+end
+
+-- A thin gold rule that fades out toward both ends, with a deep-red shadow
+-- line under it: the two Morkahja colours, kept to one quiet accent.
+function UI.BrandRule(parent, y, inset)
+    inset = inset or 10
+    local gold = C.BRAND_GOLD
+    local red = C.BRAND_RED
+    local function half(point, relPoint, x, fadeLeft)
+        local t = parent:CreateTexture(nil, "ARTWORK")
+        t:SetHeight(1)
+        t:SetPoint(point, parent, point, x, y)
+        t:SetPoint(relPoint == "LEFT" and "TOPRIGHT" or "TOPLEFT", parent, "TOP", 0, y)
+        t:SetColorTexture(1, 1, 1, 1)
+        if t.SetGradient and type(CreateColor) == "function" then
+            local faint = CreateColor(gold[1], gold[2], gold[3], 0)
+            local full = CreateColor(gold[1], gold[2], gold[3], 0.75)
+            if fadeLeft then
+                t:SetGradient("HORIZONTAL", faint, full)
+            else
+                t:SetGradient("HORIZONTAL", full, faint)
+            end
+        else
+            t:SetColorTexture(gold[1], gold[2], gold[3], 0.6)
+        end
+        return t
+    end
+    half("TOPLEFT", "LEFT", inset, true)
+    half("TOPRIGHT", "RIGHT", -inset, false)
+    local shadow = parent:CreateTexture(nil, "ARTWORK")
+    shadow:SetHeight(1)
+    shadow:SetPoint("TOPLEFT", parent, "TOPLEFT", inset + 12, y - 1)
+    shadow:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -inset - 12, y - 1)
+    shadow:SetColorTexture(red[1] * 2.2, red[2], red[3], 0.9)
 end
 
 function UI.FlatButton(parent, text, width, height, secure)
@@ -1120,11 +1222,7 @@ function UI.BuildMain()
     S.main.title = tabNearby.label
     UI.PaintListTabs(0, 0)
 
-    local line = S.main:CreateTexture(nil, "ARTWORK")
-    line:SetPoint("TOPLEFT", 10, -28)
-    line:SetPoint("TOPRIGHT", -10, -28)
-    line:SetHeight(1)
-    line:SetColorTexture(0.6, 0.5, 0.2, 0.7)
+    UI.BrandRule(S.main, -28, 10)
 
     local list = CreateFrame("Frame", nil, S.main)
     list:SetPoint("TOPLEFT", 8, -32)
@@ -1865,9 +1963,10 @@ function UI.PaintListTabs(nearCount, zoneCount)
     local active = UI.GetListTab()
     local function paint(tab, selected)
         if selected then
-            tab:SetBackdropColor(0.22, 0.18, 0.08, 0.98)
-            tab:SetBackdropBorderColor(1, 0.82, 0.25, 1)
-            tab.label:SetTextColor(1, 0.86, 0.35)
+            -- Selected tab: Morkahja red with a gold edge and gold label.
+            tab:SetBackdropColor(0.2, 0, 0, 0.98)
+            tab:SetBackdropBorderColor(1, 0.8, 0.4, 0.9)
+            tab.label:SetTextColor(1, 0.8, 0.4)
         else
             tab:SetBackdropColor(0.1, 0.1, 0.1, 0.95)
             tab:SetBackdropBorderColor(0.4, 0.34, 0.16, 0.85)

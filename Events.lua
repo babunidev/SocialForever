@@ -56,6 +56,7 @@ SF.Events.Listen("CHAT_MSG_YELL")
 SF.Events.Listen("FRIENDLIST_UPDATE")
 SF.Events.Listen("NAME_PLATE_UNIT_ADDED")
 SF.Events.Listen("NAME_PLATE_UNIT_REMOVED")
+SF.Events.Listen("UNIT_TARGET")
 SF.Events.Listen("UNIT_AURA")
 SF.Events.Listen("CHANNEL_ROSTER_UPDATE")
 SF.Events.Listen("CHANNEL_COUNT_UPDATE")
@@ -189,6 +190,10 @@ events:SetScript("OnEvent", function(_, event, ...)
     end
     if event == "NAME_PLATE_UNIT_REMOVED" then
         Detection.OnNameplateRemoved(arg1)
+        return
+    end
+    if event == "UNIT_TARGET" then
+        Detection.OnUnitTarget(arg1)
         return
     end
     if event == "UNIT_AURA" then

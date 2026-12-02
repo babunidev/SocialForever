@@ -25,6 +25,17 @@ Review detection-source false positives, large-local-population behavior, invite
 These decisions are evidenced by recorded development changes. Where an original conversation or explicit acceptance is not preserved, do not fabricate one or infer that every implementation choice came from Babuni.
 
 
+## 2026-12-02 — research before relying on monster-nameplate targets
+
+- **Babuni's direction:** look things up properly before writing code.
+- **Finding:** Blizzard's Forever API documentation suggested that names behind a monster's target would be secret; Babuni's live probes showed them readable in the open world, also in combat. The live result decides; the code from 2026-11-26 stays.
+- **Known limit, accepted for now:** when the monster attacks Babuni, another player hitting the same monster cannot be named during combat by any documented API. Friendly nameplates (Babuni's own setting, never changed by the addon) and the post-combat Damage Meter remain the only routes. No new code was written for this.
+
+## 2026-11-26 — combat detection and frame look
+
+- **Fighters from monster nameplates (AI proposal, implemented, not yet live-verified):** Babuni wanted people fighting nearby to appear without needing a mouseover. Claude Code (Claude Opus 5.5) proposed reading who a monster is fighting from its nameplate target. This reads what the client already shows and does not turn nameplates on, so the rule that Social Forever never changes the nameplate setting still holds. Rejected: turning nameplates on automatically (against that rule), parsing the Combat Log (protected in Forever), and reading the Damage Meter during combat (it is only read after a fight).
+- **Plain frame with Morkahja accents (Babuni's direction):** cut corners instead of sharp ones, and the two Morkahja colours as accents only. The tooltip border was replaced by a hand-built outline so the corners can be cut without new texture files.
+
 ## Pre-release decisions — 2026-11-04
 
 - **Invites remain deliberate:** friend auto-invite and same-mob auto-invite are removed. An invitation is only sent from a player's secure click.

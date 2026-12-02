@@ -171,3 +171,27 @@ The game reports that new person as Unknown until their name arrives. That place
 The local fixes had piled up since 0.4.9-beta: one list in a fight, name clicks, both names on every row, not listing myself, and buffs that no longer pin someone for the whole spell. Babuni asked for that build to be tagged and published.
 
 **Creative direction:** Babuni — tag and publish the current local build. **AI contribution:** Prepared `v0.4.10-beta` from the Forever install, pushed `main`, and opened the GitHub prerelease. **Verification:** Automated checks passed before the tag, and GitHub's pre-release verification passed on that push. CurseForge was still listing v0.4.9-beta immediately afterward. Live Forever checks on the roadmap were not rerun for this publication.
+
+## 2026-11-26 — Fighters should not need a mouseover
+
+The addon already felt good enough in everyday play, but one thing kept bothering me in fights. When somebody else was fighting a monster right next to me, they usually only showed up after I moved the mouse over them. It looked like there had to be a reason, and there was: during combat nothing in the client told the addon about a stranger fighting their own monster. Range checks are blocked in combat, the Combat Log is protected, and the Damage Meter is only read once the fight is over.
+
+The way around it uses something the game already shows. A monster's nameplate knows whom that monster is attacking, so the addon can read that player from the nameplate, without a mouseover and without turning any nameplate setting on for me. It only works while enemy nameplates are visible.
+
+While I was at it, the frame got a quieter makeover. Sharp corners became cut corners, and the window took on a little of the Morkahja look: a thin gold edge, and deep red on the selected tab and under the tab row. Everything else stays as plain as before.
+
+**Creative direction:** Babuni — fighters nearby should appear smoothly during combat; give the frame softer, cut corners and a little of the Morkahja design and its two colours, while keeping it very plain. Keep the addon's documentation in the Forever AddOns folder up to date whenever it changes. **AI contribution:** Claude Code (Claude Opus 5.5) reviewed the addon against the client in the Forever folder and its BugGrabber log, traced why fighters only appeared on mouseover, proposed and implemented the monster-nameplate path with a mock test, took the gold `#ffcc66` and deep red `#330000` from MorkahjaWebApp, built the cut-corner frame and rendered a mock preview, and synced the project into the Forever AddOns folder. **Verification:** All automated checks pass, including the new `tests/test_mob_target.lua`. Nothing here has been tried in the live Forever client yet.
+
+## 2026-12-02 — Looking it up before trusting it
+
+Before relying on the new combat detection, I wanted it researched properly instead of assumed. Blizzard's own documentation for Forever made it look as if the name behind a monster's target would be hidden. So I tested it myself: standing next to someone fighting, and then fighting myself. Both times the names came through readable, also while the game's combat restriction was active. The open-world case therefore works.
+
+One case stays open. When a monster attacks me and someone else hits the same monster, the monster points at me, and nothing the game offers to addons names the other player during the fight. That limit is documented rather than worked around.
+
+**Creative direction:** Babuni — research first, write code only after. **AI contribution:** Claude Code (Claude Opus 5.5) read Blizzard's generated Forever API documentation and secondary sources, prepared the probe commands, and recorded the results. **Verification:** Babuni's live probes in the Forever open world, out of combat and in combat. The addon's own list after `/reload` and dungeons are still untested.
+
+## 2026-12-02 — Publish 0.4.12-beta
+
+The fighters next to me now show up without a mouseover, and the window has its new frame. I had seen the frame in the game and was happy with it, so I asked for this to go out as a new version on CurseForge.
+
+**Creative direction:** Babuni — publish this as a new version. **AI contribution:** Claude Code (Claude Opus 5.5) prepared `v0.4.12-beta`: version bump, release notes, commit, push, tag and GitHub prerelease. **Verification:** Automated checks passed before the tag. The probes in the open world are described in the previous entry; dungeons and the addon's own list after `/reload` are still unchecked.

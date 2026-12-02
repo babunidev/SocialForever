@@ -61,6 +61,7 @@ C.ORIGIN_LABELS = {
     chat = "Local chat / emote",
     crafting = "Crafting",
     fighting = "Fighting",
+    mob_target = "Fighting a monster nearby",
     helpful_aura = "Buff",
     resurrection = "Resurrection",
     trade = "Trade",
@@ -112,6 +113,15 @@ C.PANEL_BACKDROP = {
     edgeSize = 12,
     insets = { left = 3, right = 3, top = 3, bottom = 3 },
 }
+
+-- Morkahja signature colours (Babuni's two brand colours): gold #ffcc66 and
+-- deep red #330000. Used sparingly so the window stays plain.
+C.BRAND_GOLD = { 1, 0.8, 0.4 }
+C.BRAND_RED = { 0.2, 0, 0 }
+-- Window fill: near-black with a faint warm-red cast.
+C.CHROME_FILL = { 0.055, 0.028, 0.024 }
+-- Size of the cut (chamfered) corners on panels, in UI units.
+C.CHROME_CUT = 5
 
 C.FLAT_BACKDROP = {
     bgFile = "Interface\\Buttons\\WHITE8X8",
@@ -185,6 +195,9 @@ S.P = {
     zoneRosterFull = false,
     shareRotate = 1,
     nameplateByUnit = {},
+    -- Visible non-player nameplates (monsters). Their "<unit>target" shows who
+    -- each monster is fighting. Bounded by the nameplates the client shows.
+    mobPlates = {},
     staleTrackable = C.STALE_TRACKABLE,
     staleInteraction = C.STALE_INTERACTION,
     sameMobStamp = nil,

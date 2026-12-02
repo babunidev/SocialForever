@@ -9,7 +9,7 @@ While you quest, the same players often cross your path again and again. Social 
 Over time, strangers can become familiar names.
 
 Built by **Babunigaming** for **World of Warcraft: Forever** (Interface 16001).  
-Current version: **0.4.11-beta**
+Current version: **0.4.12-beta**
 
 ## What it does
 
@@ -213,6 +213,7 @@ Social Forever does **not** scan every player within a fixed radius. WoW does no
 Instead, Social Forever builds the nearby list from players the game has already exposed through things such as:
 
 - Your target, mouseover, focus, or soft target. A player exposed by mouseover can enter Nearby immediately even while you are in combat.
+- The player a monster is fighting, read from that monster's nameplate. This lists people fighting near you without a mouseover, also during combat, but only while enemy nameplates are on (Social Forever never turns them on for you).
 - Friendly nameplates, if you have turned them on yourself (Shift+V). Social Forever never changes that setting.
 - Someone who buffs you, when Forever still exposes the caster.
 - A resurrection cast on you.
@@ -232,7 +233,7 @@ Social Forever does not enable nameplates or use `/who` to build the list. Forev
 
 ## Window and settings
 
-The window normally sits above the chat frame.
+The window normally sits above the chat frame. It is deliberately plain: a dark panel with cut corners and a thin gold edge, with a touch of deep red on the selected tab and under the tab row. Gold and deep red are the two Morkahja colours.
 
 - Top row, left to right: close **x**, settings gear, region (zone) tab, Nearby tab.
 - Hover the **x** for a reminder that `/sf` or `/socialforever` brings the window back.

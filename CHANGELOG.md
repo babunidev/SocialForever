@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.4.12-beta — 2026-12-02
+
+- A player fighting a monster near you now appears on Nearby as soon as that monster's nameplate shows who it is attacking, also during combat and without a mouseover. The tooltip says **Nearby because: Fighting a monster nearby**. This needs enemy nameplates to be on; Social Forever does not change that setting. A live check in the Forever open world confirmed that these names are readable during combat; dungeons and raids were not checked.
+- When a monster is attacking you and someone else hits the same monster, that player still appears only through mouseover, target, friendly nameplates or the Damage Meter after the fight. Forever does not name them to addons during combat.
+- New window frame: cut corners and a thin gold edge over a dark fill, a deep-red selected tab, and a gold line under the tabs that fades out toward both ends. The settings, right-click menu and rating windows use the same frame. Background opacity works as before.
+
 ### Changed — human–AI collaboration record (2026-11-19)
 - Added a rule to `AGENTS.md` and `docs/DOCUMENTATION.md`: `docs/AI_COLLABORATION.md` takes no dated entries; contributions are recorded in the journal and changelog. Claude Code (Claude Opus 5.5).
 - Rewrote `docs/AI_COLLABORATION.md` to the shared text used in all of Babuni's repositories: how Babuni works with AI, who did what (the tools and recorded models named in this project's records) and where the details are. The earlier, longer version stays in the Git history. Claude Code (Claude Opus 5.5).
